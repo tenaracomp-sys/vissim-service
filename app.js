@@ -88,7 +88,58 @@ async function renderStatus(nim, phoneLast4=''){
 }
 function renderStatusCards(host,found){if(!found.length){host.innerHTML='<div class="empty-state">Tidak ditemukan pengajuan dengan NIM tersebut. Periksa kembali NIM atau hubungi administrator laboratorium.</div>';return}host.innerHTML=found.map(r=>{const left=r.expiration_date?daysBetween(isoToday(),r.expiration_date):null;const total=r.activation_date&&r.expiration_date?Math.max(1,daysBetween(r.activation_date,r.expiration_date)):30;const pct=left===null?0:Math.max(0,Math.min(100,Math.round(left/total*100)));return `<div class="result-card"><div class="result-head"><div><h3>${esc(r.name)}</h3><div class="result-meta">${esc(r.nim)} · ${esc(r.registration_number)}</div></div><span class="status-badge ${statusClass(r.status)}">${statusText(r.status)}</span></div><div class="result-grid"><div><small>SOFTWARE</small><strong>PTV Vissim 9</strong></div><div><small>TANGGAL PENGAJUAN</small><strong>${fmt(r.request_date)}</strong></div><div><small>TANGGAL PERSETUJUAN</small><strong>${fmt(r.approval_date)}</strong></div><div><small>TANGGAL AKTIVASI</small><strong>${fmt(r.activation_date)}</strong></div><div><small>TANGGAL BERAKHIR</small><strong>${fmt(r.expiration_date)}</strong></div><div><small>SISA MASA PEMINJAMAN</small><strong>${left===null?'Menunggu aktivasi':left<0?'Berakhir':left+' hari'}</strong></div></div>${r.status==='ACTIVE'?`<div style="margin-top:20px"><div style="display:flex;justify-content:space-between;font-size:8px;color:var(--muted)"><span>MASA LISENSI</span><b>${pct}% tersisa</b></div><div class="progress-track"><span style="width:${pct}%"></span></div></div>`:''}${r.status==='PENDING'?'<p class="muted" style="font-size:10px;margin:18px 0 0">Pengajuan Anda sedang diverifikasi oleh administrator.</p>':''}${r.status==='REJECTED'?`<p class="muted" style="font-size:10px;margin:18px 0 0">Alasan penolakan: ${esc(r.rejection_reason||'Tidak dicantumkan.')}</p>`:''}</div>`}).join('')}
 async function login(e){e.preventDefault();const f=new FormData(e.target),email=f.get('email'),password=f.get('password');if(supabase){const {data,error}=await supabase.auth.signInWithPassword({email,password});if(error){toast('Login gagal: '+error.message);return}const {data:role}=await supabase.from('admin_users').select('role').eq('auth_user_id',data.user.id).single();if(!role||role.role!=='admin'){await supabase.auth.signOut();toast('Akun tidak memiliki akses administrator.');return}try{await fetchRemote()}catch(err){toast('Gagal memuat data: '+err.message);return}}else if(email!==cfg.DEMO_ADMIN_EMAIL||password!==cfg.DEMO_ADMIN_PASSWORD){toast('Email atau password demo tidak sesuai.');return}adminMode=true;$('#publicMain').classList.add('hidden');$('#siteFooter').classList.add('hidden');$('#adminMain').classList.remove('hidden');renderAdmin();toast('Login berhasil. Selamat datang, Administrator.')}
-function renderAdmin(){if(!$('#adminPage'))return;refreshExpired();const pages={overview:renderOverview,requests:()=>renderTable('all'),active:()=>renderTable('active'),reminders:renderReminders,reports:renderReports,settings:renderSettings};const titles={overview:'Overview',requests:'Data peminjaman',active:'Peminjaman aktif',reminders:'Reminder & expiration',reports:'Laporan',settings:'Pengaturan'};$('#adminPageTitle').textContent=titles[currentAdminPage];$$('.side-link[data-admin]').forEach(b=>b.classList.toggle('active',b.dataset.admin===currentAdminPage));$('#pendingCount').textContent=records.filter(r=>r.status==='PENDING').length;pages[currentAdminPage]();}
+function renderAdmin(){if(!$('#adminPage'))return;refreshExpired();const pages={overview:renderOverview,requests:()=>renderTable('all'),active:()=>renderTable('active'),reminders:renderReminders,reports:renderReports,settings:renderSettings};const titles={overview:'Overview',requests:'Data peminjaman',active:'Peminjaman aktif',reminders:'Reminder & expiration',reports:'Laporan',settings:'Pengaturan'};$('#adminPageTitle').textContent=titles[currentAdminPage];$$('.side-link[data-admin]').forEach(b=>b.classList.toggle('active',b.dataset.admin===currentAdminPage));$('#pendingCount').textContent=records.filter(r=>r.status==='PENDING').length;pages[currentAdminPage]();refreshNotificationCenter();}
+
+async function refreshNotificationCenter(){
+ const host=$('#adminPage');
+ if(!host || !adminMode) return;
+ let items=[];
+ let loadError=null;
+ if(supabase){
+  const {data,error}=await supabase
+   .from('admin_notifications')
+   .select('id,notification_type,title,message,is_read,created_at')
+   .order('created_at',{ascending:false})
+   .limit(12);
+  if(error) loadError=error;
+  else items=data||[];
+ }
+ const unread=items.filter(n=>!n.is_read).length;
+ const dateLabel=value=>value?new Date(value).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'}):'';
+ const content=loadError
+  ? `<div class="empty-table">Notifikasi belum dapat dimuat. ${esc(loadError.message||'Periksa koneksi dan hak akses admin.')}</div>`
+  : items.length
+   ? items.map(n=>`<div class="settings-row" style="align-items:flex-start;gap:14px;${n.is_read?'opacity:.7':''}">
+       <div style="min-width:0;flex:1">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+         <strong>${esc(n.title)}</strong>
+         ${n.is_read?'':'<span class="badge pending">BARU</span>'}
+        </div>
+        <small style="display:block;margin-top:5px;white-space:normal">${esc(n.message)}</small>
+        <small style="display:block;margin-top:5px">${esc(dateLabel(n.created_at))}</small>
+       </div>
+       ${n.is_read?'':`<button class="icon-btn" onclick="window.vissimMarkNotificationRead('${esc(n.id)}')">Tandai dibaca</button>`}
+      </div>`).join('')
+   : '<div class="empty-table">Belum ada notifikasi. Notifikasi otomatis akan muncul setelah ada kejadian yang memenuhi aturan.</div>';
+ const panel=`<section id="notificationCenter" class="admin-card" style="margin-bottom:18px">
+   <div class="card-heading">
+    <h3>♧ Pusat notifikasi</h3>
+    <small>${unread} belum dibaca</small>
+   </div>
+   ${content}
+  </section>`;
+ const existing=$('#notificationCenter',host);
+ if(existing) existing.outerHTML=panel;
+ else host.insertAdjacentHTML('afterbegin',panel);
+}
+window.vissimMarkNotificationRead=async id=>{
+ if(!supabase){toast('Notifikasi hanya tersedia saat terhubung ke Supabase.');return;}
+ const {error}=await supabase.from('admin_notifications').update({is_read:true}).eq('id',id);
+ if(error){toast('Gagal memperbarui notifikasi: '+error.message);return;}
+ await refreshNotificationCenter();
+ toast('Notifikasi ditandai sudah dibaca.');
+};
+
 function stat(label,value,icon,foot){return `<div class="stat-card"><div class="stat-top"><span>${label}</span><span class="stat-icon">${icon}</span></div><div class="stat-value">${value}</div><div class="stat-foot">${foot}</div></div>`}
 function renderOverview(){const pending=records.filter(r=>r.status==='PENDING').length,active=records.filter(r=>r.status==='ACTIVE').length,expired=records.filter(r=>r.status==='EXPIRED').length,soon=records.filter(r=>r.status==='ACTIVE'&&daysBetween(isoToday(),r.expiration_date)<=7).length;$('#adminPage').innerHTML=`<div class="admin-heading"><div><div class="eyebrow">RINGKASAN SISTEM</div><h1>Overview</h1><p>Pantau aktivitas peminjaman lisensi PTV Vissim 9.</p></div><button class="btn btn-primary admin-btn" onclick="window.vissimGo('requests')">Kelola pengajuan ↗</button></div><div class="stats-grid">${stat('Total pengajuan',records.length,'▤','Seluruh data tersimpan')}${stat('Menunggu persetujuan',pending,'◷','Perlu ditinjau')}${stat('Peminjaman aktif',active,'◉','Lisensi sedang berjalan')}${stat('Segera berakhir',soon,'!','Dalam 7 hari ke depan')}</div><div class="admin-grid"><div class="admin-card"><div class="card-heading"><h3>Pengajuan terbaru</h3><small>${records.length} data</small></div>${tableHTML(records.slice().sort((a,b)=>b.request_date.localeCompare(a.request_date)).slice(0,6),false)}</div><div class="admin-card"><div class="card-heading"><h3>Reminder peminjaman</h3><small>Perlu perhatian</small></div>${reminderHTML()}</div></div>`}
 function tableHTML(rows,actions=true){if(!rows.length)return '<div class="empty-table">Belum ada data peminjaman.</div>';return `<div class="table-wrap"><table><thead><tr><th>PEMINJAM</th><th>NIM</th><th>TANGGAL PENGAJUAN</th><th>STATUS</th>${actions?'<th>AKSI</th>':''}</tr></thead><tbody>${rows.map(r=>`<tr><td class="person-cell"><strong>${esc(r.name)}</strong><small>${esc(r.registration_number)}</small></td><td>${esc(r.nim)}</td><td>${fmt(r.request_date)}</td><td><span class="badge ${statusClass(r.status)}">${statusText(r.status)}</span></td>${actions?`<td><div class="table-actions"><button class="icon-btn" onclick="window.vissimDetail('${r.id}')">Detail</button>${r.status==='PENDING'?`<button class="icon-btn" onclick="window.vissimApprove('${r.id}')">ACC</button>`:''}</div></td>`:''}</tr>`).join('')}</tbody></table></div>`}
