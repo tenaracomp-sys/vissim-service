@@ -91,7 +91,6 @@ async function login(e){e.preventDefault();const f=new FormData(e.target),email=
 function renderAdmin(){if(!$('#adminPage'))return;refreshExpired();const pages={overview:renderOverview,requests:()=>renderTable('all'),active:()=>renderTable('active'),reminders:renderReminders,reports:renderReports,settings:renderSettings};const titles={overview:'Overview',requests:'Data peminjaman',active:'Peminjaman aktif',reminders:'Reminder & expiration',reports:'Laporan',settings:'Pengaturan'};$('#adminPageTitle').textContent=titles[currentAdminPage];$$('.side-link[data-admin]').forEach(b=>b.classList.toggle('active',b.dataset.admin===currentAdminPage));$('#pendingCount').textContent=records.filter(r=>r.status==='PENDING').length;pages[currentAdminPage]();refreshNotificationCenter();}
 
 async function refreshNotificationCenter(){
- async function refreshNotificationCenter() {
     const host = $('#adminPage');
     if (!host || !adminMode) return;
 
