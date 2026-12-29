@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#101827" />
+  <title>Vissim License Management | Lab Rektrans UII</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <a class="brand" href="#" data-view="home">
+        <div class="brand-mark">V<span>9</span></div>
+        <div><strong>VISSIM<span class="brand-light"> LICENSE</span></strong><small>TRANSPORTATION ENGINEERING LAB</small></div>
+      </a>
+      <nav class="main-nav">
+        <button class="nav-link active" data-view="home">Beranda</button>
+        <button class="nav-link" data-view="apply">Ajukan Peminjaman</button>
+        <button class="nav-link" data-view="status">Cek Status</button>
+      </nav>
+      <div class="top-actions">
+        <button class="theme-toggle" id="themeToggle" aria-label="Ganti tema"><span id="themeIcon">☾</span><span id="themeText">Dark mode</span><i class="switch"><b></b></i></button>
+        <button class="btn btn-dark btn-sm" data-view="admin-login"> <span>↗</span> Login Admin</button>
+        <button class="mobile-menu" id="mobileMenu">☰</button>
+      </div>
+    </header>
+
+    <main id="publicMain">
+      <section class="view active" id="view-home">
+        <div class="hero wrap">
+          <div class="hero-copy">
+            <div class="eyebrow"><span class="pulse"></span> LABORATORIUM REKAYASA TRANSPORTASI · UII</div>
+            <h1>Kelola akses<br><em>Vissim 9</em> dengan<br>lebih mudah.</h1>
+            <p class="hero-desc">Portal resmi pengajuan dan pemantauan peminjaman lisensi PTV Vissim 9 untuk mendukung penelitian dan Tugas Akhir mahasiswa.</p>
+            <div class="hero-buttons"><button class="btn btn-primary" data-view="apply">Ajukan peminjaman <span>↗</span></button><button class="btn btn-outline" data-view="status">Cek status pengajuan <span>→</span></button></div>
+            <div class="hero-meta"><div class="avatar-stack"><b>R</b><b>T</b><b>L</b></div><span>Dikelola oleh <strong>Lab Rekayasa Transportasi UII</strong></span></div>
+          </div>
+          <div class="hero-visual">
+            <div class="visual-glow"></div>
+            <div class="license-card">
+              <div class="license-top"><div class="product-icon">V9</div><span class="tag tag-green"><i></i> LICENSE PORTAL</span></div>
+              <div class="product-name">PTV Vissim 9</div><div class="product-sub">Traffic simulation software</div>
+              <div class="visual-divider"></div>
+              <div class="license-info"><div><small>PERIODE PEMINJAMAN</small><strong>1 bulan</strong></div><div><small>AKTIVASI</small><strong>By administrator</strong></div></div>
+              <div class="visual-lines"><span></span><span></span><span></span><span></span><span></span></div>
+              <div class="license-bottom"><span>TRANSPORTATION<br>ENGINEERING LAB</span><b>UII <sup>®</sup></b></div>
+            </div>
+            <div class="floating-note note-top"><span class="note-icon">✓</span><div><strong>Proses terpantau</strong><small>Status dapat dicek kapan saja</small></div></div>
+            <div class="floating-note note-bottom"><span class="note-icon blue">◷</span><div><strong>30 hari kalender*</strong><small>Terhitung dari aktivasi</small></div></div>
+            <div class="hero-index">01 — LICENSE MANAGEMENT</div>
+          </div>
+        </div>
+        <section class="feature-strip wrap">
+          <div class="strip-intro"><span class="eyebrow">LAYANAN</span><h2>Satu portal.<br><em>Proses lebih tertata.</em></h2></div>
+          <div class="feature"><span class="feature-number">01</span><div class="feature-icon">↗</div><h3>Pengajuan digital</h3><p>Ajukan peminjaman melalui formulir yang ringkas dan terstruktur.</p></div>
+          <div class="feature"><span class="feature-number">02</span><div class="feature-icon">⌁</div><h3>Status transparan</h3><p>Pantau proses persetujuan dan masa aktif menggunakan NIM.</p></div>
+          <div class="feature"><span class="feature-number">03</span><div class="feature-icon">◷</div><h3>Periode terukur</h3><p>Masa peminjaman satu bulan kalender sejak aktivasi admin.</p></div>
+        </section>
+        <section class="process-section"><div class="wrap process-wrap"><div><div class="eyebrow">ALUR PEMINJAMAN</div><h2>Empat langkah<br><em>yang sederhana.</em></h2><p class="muted">Ikuti alur berikut untuk mengajukan akses lisensi.</p></div><div class="steps"><div class="step"><b>01</b><div><strong>Isi formulir</strong><small>Lengkapi identitas dan kebutuhan peminjaman.</small></div></div><div class="step"><b>02</b><div><strong>Verifikasi admin</strong><small>Pengajuan diperiksa oleh administrator laboratorium.</small></div></div><div class="step"><b>03</b><div><strong>Aktivasi lisensi</strong><small>Admin menetapkan tanggal mulai masa peminjaman.</small></div></div><div class="step"><b>04</b><div><strong>Pantau status</strong><small>Cek status dan tanggal berakhir melalui NIM.</small></div></div></div></div></section>
+      </section>
+
+      <section class="view" id="view-apply"><div class="wrap page-wrap"><div class="page-heading"><div><div class="eyebrow">FORMULIR ONLINE</div><h1>Pengajuan <em>peminjaman.</em></h1><p class="muted">Isi data berikut dengan benar. Pengajuan akan diverifikasi administrator.</p></div><div class="heading-note"><span>01 / 02</span><strong>Data peminjam</strong></div></div>
+        <form id="loanForm" class="form-layout"><div class="form-main panel"><div class="section-title"><span class="section-icon">01</span><div><h3>Identitas peminjam</h3><p>Informasi mahasiswa yang mengajukan peminjaman.</p></div></div>
+          <div class="field-grid"><label>Nama lengkap <b>*</b><input name="name" required placeholder="Nama sesuai identitas" /></label><label>NIM <b>*</b><input name="nim" required inputmode="numeric" placeholder="Contoh: 215110001" /></label><label>Nomor telepon / WhatsApp <b>*</b><input name="phone" required placeholder="08xxxxxxxxxx" /></label><label>Jabatan <b>*</b><input name="position" required placeholder="Mahasiswa / Asisten ..." /></label><label class="full">Nomor rekening (NOREK) <b>*</b><input name="bank_account" required placeholder="Nomor rekening" /></label></div>
+          <div class="form-separator"></div><div class="section-title"><span class="section-icon">02</span><div><h3>Informasi peminjaman</h3><p>Rencana dan kebutuhan penggunaan software.</p></div></div>
+          <div class="field-grid"><label>Tanggal rencana mulai <b>*</b><input type="date" name="planned_start" required /></label><label>Tanggal rencana selesai <b>*</b><input type="date" name="planned_end" required /></label><label class="full">Software yang dipinjam<input value="PTV Vissim 9" disabled /></label><label class="full">Keperluan peminjaman <b>*</b><textarea name="purpose" rows="3" required>Survei awal penelitian Tugas Akhir.</textarea></label></div>
+          <div class="form-separator"></div><div class="section-title"><span class="section-icon">03</span><div><h3>Konfirmasi</h3><p>Pastikan informasi yang dimasukkan sudah benar.</p></div></div>
+          <label class="checkline"><input type="checkbox" required /><span>Saya menyatakan bahwa data yang diisi benar dan bersedia mengikuti ketentuan peminjaman lisensi Laboratorium Rekayasa Transportasi.</span></label>
+          <div class="form-footer"><span><b>*</b> Wajib diisi</span><button class="btn btn-primary" type="submit">Kirim pengajuan <span>↗</span></button></div>
+        </div><aside class="form-aside"><div class="aside-card"><span class="eyebrow">INFORMASI LISENSI</span><div class="aside-product">V9</div><h3>PTV Vissim 9</h3><p>Software simulasi lalu lintas untuk kebutuhan akademik dan penelitian.</p><div class="aside-row"><span>Durasi</span><strong>1 bulan kalender</strong></div><div class="aside-row"><span>Mulai dihitung</span><strong>Setelah aktivasi admin</strong></div><div class="aside-row"><span>Persetujuan</span><strong>Administrator lab</strong></div></div><div class="aside-help"><span>ⓘ</span><p><strong>Perlu diperhatikan</strong><br>Tanggal rencana pada formulir bukan tanggal aktivasi final. Masa peminjaman dihitung sejak administrator mengaktifkan lisensi.</p></div></aside></form>
+      </div></section>
+
+      <section class="view" id="view-status"><div class="wrap status-wrap"><div class="status-intro"><div class="eyebrow">PORTAL PENGGUNA</div><h1>Periksa status<br><em>peminjaman Anda.</em></h1><p class="muted">Masukkan NIM untuk melihat informasi pengajuan dan periode lisensi.</p></div><form id="statusForm" class="search-panel"><div class="search-icon">⌕</div><div class="search-input"><label for="searchNim">NOMOR INDUK MAHASISWA</label><input id="searchNim" inputmode="numeric" placeholder="Masukkan NIM Anda" required /></div><div class="search-input phone-verify"><label for="searchPhoneLast4">4 DIGIT TERAKHIR NOMOR TELEPON</label><input id="searchPhoneLast4" inputmode="numeric" maxlength="4" placeholder="Contoh: 7890" required /></div><button class="btn btn-primary" type="submit">Cari status <span>→</span></button></form><div id="statusResult"></div><div class="privacy-note">ⓘ Informasi yang ditampilkan dibatasi untuk menjaga privasi data peminjam.</div></div></section>
+
+      <section class="view" id="view-admin-login"><div class="login-wrap"><div class="login-art"><div class="login-art-inner"><div class="brand-mark large">V<span>9</span></div><div class="eyebrow">ADMINISTRATOR PORTAL</div><h2>Manage access.<br><em>Keep it moving.</em></h2><p>Panel pengelolaan lisensi PTV Vissim 9 Laboratorium Rekayasa Transportasi UII.</p><div class="login-art-foot">VISSIM LICENSE MANAGEMENT <span>•</span> UII</div></div></div><div class="login-form-wrap"><form id="loginForm" class="login-form"><button type="button" class="back-link" data-view="home">← Kembali ke beranda</button><div class="eyebrow">SECURE ACCESS</div><h1>Selamat datang<br>kembali.</h1><p class="muted">Masuk untuk mengelola peminjaman lisensi.</p><label>Email administrator<input type="email" name="email" required placeholder="admin@uii.ac.id" /></label><label>Password<div class="password-field"><input type="password" name="password" required placeholder="Masukkan password" /><button type="button" id="showPassword">Lihat</button></div></label><button class="btn btn-primary login-submit" type="submit">Masuk ke dashboard <span>↗</span></button><div class="demo-hint">Mode demo: <strong>admin@uii.ac.id</strong> / <strong>admin123</strong></div></form></div></div></section>
+    </main>
+
+    <main id="adminMain" class="admin-shell hidden">
+      <aside class="sidebar" id="sidebar"><a class="brand sidebar-brand" href="#"><div class="brand-mark">V<span>9</span></div><div><strong>VISSIM<span class="brand-light"> LICENSE</span></strong><small>ADMIN CONSOLE</small></div></a><div class="side-label">WORKSPACE</div><button class="side-link active" data-admin="overview"><span>▦</span> Overview</button><button class="side-link" data-admin="requests"><span>☷</span> Data peminjaman <i id="pendingCount" class="side-count">0</i></button><button class="side-link" data-admin="active"><span>◉</span> Peminjaman aktif</button><button class="side-link" data-admin="reminders"><span>◷</span> Reminder & expiration</button><div class="side-label side-label-gap">MANAGEMENT</div><button class="side-link" data-admin="reports"><span>▤</span> Laporan</button><button class="side-link" data-admin="settings"><span>⚙</span> Pengaturan</button><div class="sidebar-bottom"><div class="admin-mini"><div class="admin-avatar">AD</div><div><strong>Administrator</strong><small>Lab Rektrans UII</small></div><span>●</span></div><button class="side-link logout-link" id="logoutBtn"><span>↪</span> Keluar</button></div></aside>
+      <section class="admin-content"><header class="admin-top"><button class="mobile-menu admin-mobile-menu" id="sidebarToggle">☰</button><div><span class="breadcrumb">Workspace</span><span class="crumb-sep">/</span><strong id="adminPageTitle">Overview</strong></div><div class="admin-top-right"><span class="today-label" id="todayLabel"></span><button class="theme-toggle" id="adminThemeToggle"><span id="adminThemeIcon">☾</span><span id="adminThemeText">Dark mode</span><i class="switch"><b></b></i></button><div class="admin-avatar">AD</div></div></header><div class="admin-page" id="adminPage"></div></section>
+    </main>
+    <div id="toast" class="toast"></div>
+    <footer class="site-footer" id="siteFooter"><span>© 2026 Laboratorium Rekayasa Transportasi · Universitas Islam Indonesia</span><span>VISSIM LICENSE MANAGEMENT <b>•</b> V1.0</span></footer>
+  </div>
+  <script src="./config.js"></script><script src="./app.js"></script>
+</body>
+</html>
