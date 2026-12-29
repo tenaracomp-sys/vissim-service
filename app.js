@@ -91,46 +91,89 @@ async function login(e){e.preventDefault();const f=new FormData(e.target),email=
 function renderAdmin(){if(!$('#adminPage'))return;refreshExpired();const pages={overview:renderOverview,requests:()=>renderTable('all'),active:()=>renderTable('active'),reminders:renderReminders,reports:renderReports,settings:renderSettings};const titles={overview:'Overview',requests:'Data peminjaman',active:'Peminjaman aktif',reminders:'Reminder & expiration',reports:'Laporan',settings:'Pengaturan'};$('#adminPageTitle').textContent=titles[currentAdminPage];$$('.side-link[data-admin]').forEach(b=>b.classList.toggle('active',b.dataset.admin===currentAdminPage));$('#pendingCount').textContent=records.filter(r=>r.status==='PENDING').length;pages[currentAdminPage]();refreshNotificationCenter();}
 
 async function refreshNotificationCenter(){
- const host=$('#adminPage');
- if(!host || !adminMode) return;
- let items=[];
- let loadError=null;
- if(supabase){
-  const {data,error}=await supabase
-   .from('admin_notifications')
-   .select('id,notification_type,title,message,is_read,created_at')
-   .order('created_at',{ascending:false})
-   .limit(12);
-  if(error) loadError=error;
-  else items=data||[];
- }
- const unread=items.filter(n=>!n.is_read).length;
- const dateLabel=value=>value?new Date(value).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'}):'';
- const content=loadError
-  ? `<div class="empty-table">Notifikasi belum dapat dimuat. ${esc(loadError.message||'Periksa koneksi dan hak akses admin.')}</div>`
-  : items.length
-   ? items.map(n=>`<div class="settings-row" style="align-items:flex-start;gap:14px;${n.is_read?'opacity:.7':''}">
-       <div style="min-width:0;flex:1">
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-         <strong>${esc(n.title)}</strong>
-         ${n.is_read?'':'<span class="badge pending">BARU</span>'}
-        </div>
-        <small style="display:block;margin-top:5px;white-space:normal">${esc(n.message)}</small>
-        <small style="display:block;margin-top:5px">${esc(dateLabel(n.created_at))}</small>
-       </div>
-       ${n.is_read?'':`<button class="icon-btn" onclick="window.vissimMarkNotificationRead('${esc(n.id)}')">Tandai dibaca</button>`}
-      </div>`).join('')
-   : '<div class="empty-table">Belum ada notifikasi. Notifikasi otomatis akan muncul setelah ada kejadian yang memenuhi aturan.</div>';
- const panel=`<section id="notificationCenter" class="admin-card" style="margin-bottom:18px">
-   <div class="card-heading">
-    <h3>♧ Pusat notifikasi</h3>
-    <small>${unread} belum dibaca</small>
-   </div>
-   ${content}
-  </section>`;
- const existing=$('#notificationCenter',host);
- if(existing) existing.outerHTML=panel;
- else host.insertAdjacentHTML('afterbegin',panel);
+ async function refreshNotificationCenter() {
+    const host = $('#adminPage');
+    if (!host || !adminMode) return;
+
+    // Tampilkan panel terlebih dahulu
+    const existing = $('#notificationCenter', host);
+    if (!existing) {
+        host.insertAdjacentHTML('afterbegin', `
+            <section id="notificationCenter"
+                class="admin-card" style="margin-bottom:18px">
+                <div class="card-heading">
+                    <h3>♧ Pusat notifikasi</h3>
+                    <small>Memuat notifikasi...</small>
+                </div>
+                <div class="empty-table">Mengambil data notifikasi...</div>
+            </section>
+        `);
+    }
+
+    let items = [];
+    let loadError = null;
+
+    try {
+        if (supabase) {
+            const { data, error } = await supabase
+                .from('admin_notifications')
+                .select('id,notification_type,title,message,is_read,created_at')
+                .order('created_at', { ascending: false })
+                .limit(12);
+
+            if (error) throw error;
+            items = data || [];
+        }
+    } catch (error) {
+        loadError = error;
+        console.error('Gagal memuat notifikasi:', error);
+    }
+
+    const unread = items.filter(n => !n.is_read).length;
+
+    const content = loadError
+        ? `<div class="empty-table">
+            Notifikasi gagal dimuat: ${esc(loadError.message)}
+           </div>`
+        : items.length
+            ? items.map(n => `
+                <div class="settings-row"
+                    style="align-items:flex-start;gap:14px">
+                    <div style="min-width:0;flex:1">
+                        <strong>${esc(n.title)}</strong>
+                        ${n.is_read ? '' : '<span class="badge pending">BARU</span>'}
+                        <small style="display:block;margin-top:5px">
+                            ${esc(n.message)}
+                        </small>
+                        <small style="display:block;margin-top:5px">
+                            ${new Date(n.created_at).toLocaleString('id-ID')}
+                        </small>
+                    </div>
+                    ${n.is_read ? '' : `
+                        <button class="icon-btn"
+                            onclick="window.vissimMarkNotificationRead('${esc(n.id)}')">
+                            Tandai dibaca
+                        </button>
+                    `}
+                </div>
+            `).join('')
+            : '<div class="empty-table">Belum ada notifikasi.</div>';
+
+    const panel = `
+        <section id="notificationCenter"
+            class="admin-card" style="margin-bottom:18px">
+            <div class="card-heading">
+                <h3>♧ Pusat notifikasi</h3>
+                <small>${unread} belum dibaca</small>
+            </div>
+            ${content}
+        </section>
+    `;
+
+    const current = $('#notificationCenter', host);
+    if (current) {
+        current.outerHTML = panel;
+    }
 }
 window.vissimMarkNotificationRead=async id=>{
  if(!supabase){toast('Notifikasi hanya tersedia saat terhubung ke Supabase.');return;}
